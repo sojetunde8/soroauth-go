@@ -6,7 +6,6 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -99,7 +98,7 @@ func TestVerifyAttestationRealAuthenticators(t *testing.T) {
 			}
 			got, err := VerifyAttestation(v.request(t))
 			if tt.wantErr != nil {
-				if !errors.Is(err, tt.wantErr) {
+				if !sentinelIs(err, tt.wantErr) {
 					t.Fatalf("err = %v, want %v", err, tt.wantErr)
 				}
 				return
@@ -162,7 +161,7 @@ func TestVerifyAttestationRealAuthenticators(t *testing.T) {
 		req := vectors["feitian_biopass_packed_x5c"].request(t)
 		other := vectors["solokeys_solo2_packed_x5c"].request(t)
 		req.TrustRoots = rootFromX5C(t, other.AttestationObject)
-		if _, err := VerifyAttestation(req); !errors.Is(err, ErrAttestationInvalid) {
+		if _, err := VerifyAttestation(req); !sentinelIs(err, ErrAttestationInvalid) {
 			t.Fatalf("err = %v, want ErrAttestationInvalid", err)
 		}
 	})
@@ -171,7 +170,7 @@ func TestVerifyAttestationRealAuthenticators(t *testing.T) {
 		req := vectors["feitian_biopass_packed_x5c"].request(t)
 		req.TrustRoots = rootFromX5C(t, req.AttestationObject)
 		req.Now = req.Now.AddDate(3000, 0, 0)
-		if _, err := VerifyAttestation(req); !errors.Is(err, ErrAttestationInvalid) {
+		if _, err := VerifyAttestation(req); !sentinelIs(err, ErrAttestationInvalid) {
 			t.Fatalf("err = %v, want ErrAttestationInvalid", err)
 		}
 	})
@@ -368,7 +367,7 @@ func TestVerifyAttestationRejectsTampering(t *testing.T) {
 			if err == nil {
 				t.Fatal("tampered attestation was accepted")
 			}
-			if !errors.Is(err, tt.wantErr) {
+			if !sentinelIs(err, tt.wantErr) {
 				t.Fatalf("err = %v, want %v", err, tt.wantErr)
 			}
 			if tt.wantText != "" && !strings.Contains(err.Error(), tt.wantText) {
@@ -388,7 +387,7 @@ func TestVerifyAttestationRejectsTampering(t *testing.T) {
 		} {
 			req := feitian.request(t)
 			clear(&req)
-			if _, err := VerifyAttestation(req); !errors.Is(err, ErrAttestationInvalid) {
+			if _, err := VerifyAttestation(req); !sentinelIs(err, ErrAttestationInvalid) {
 				t.Fatalf("err = %v, want ErrAttestationInvalid", err)
 			}
 		}
@@ -416,7 +415,7 @@ func TestVerifyAttestationPublicKeyIsOnTheCurve(t *testing.T) {
 		bad[at+i] = 0xff
 	}
 	req.AttestationObject = cborObject("none", cborMapOf(), bad)
-	if _, err := VerifyAttestation(req); !errors.Is(err, ErrAttestationMalformed) {
+	if _, err := VerifyAttestation(req); !sentinelIs(err, ErrAttestationMalformed) {
 		t.Fatalf("err = %v, want ErrAttestationMalformed", err)
 	}
 }
@@ -490,7 +489,7 @@ func TestDecodeCBORRefusesWhatItDoesNotNeed(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, _, err := decodeCBOR(tt.in); !errors.Is(err, errCBOR) {
+			if _, _, err := decodeCBOR(tt.in); !sentinelIs(err, errCBOR) {
 				t.Fatalf("err = %v, want a CBOR error", err)
 			}
 		})

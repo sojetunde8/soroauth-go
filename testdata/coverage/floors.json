@@ -36,6 +36,11 @@
       "floor": 83.9,
       "reason": "the bounded-decoder gate: a bug here silently stops enforcing the input bound the newest code most needs"
     },
+    "github.com/soroauth/soroauth-go/internal/actionpolicy": {
+      "measured": 92.3,
+      "floor": 92.2,
+      "reason": "the shared CLI and GitHub Action fail-on policy: cannot_check and unknown verdicts must not become passes implicitly"
+    },
     "github.com/soroauth/soroauth-go/internal/xdrcopy": {
       "measured": 94.12,
       "floor": 94.1,
@@ -103,18 +108,24 @@
       "reason": "the Turnkey remote signer: response parsing and signing-refusal paths must fail closed"
     },
     "github.com/soroauth/soroauth-go/scripts/releasepreflight": {
-      "measured": 71.43,
-      "floor": 71.4,
-      "reason": "the release preflight: it refuses a release when the CHANGELOG, the vectors or any workflow on the tagged commit is wrong, so a gap here lets a bad release through"
+      "measured": 75.26,
+      "floor": 75.2,
+      "reason": "the release preflight: it refuses a release when the CHANGELOG, the vectors or any workflow on the tagged commit is wrong, so a gap here lets a bad release through. Re-measured 2026-12-20 at 75.26% with go1.26.3 after preflight gained golden-vector regeneration; the floor was raised from 71.4 to 75.2."
     },
     "github.com/soroauth/soroauth-go/scripts/changelog-check": {
       "measured": 28.5,
       "floor": 28.4,
       "reason": "the CHANGELOG gate: blocks a release when a feat/fix commit has no Unreleased entry. 28.5% is low for something with that authority -- most of the parsing and the pull-request fallback are untested -- and raising it is worth doing"
+    },
+    "github.com/soroauth/soroauth-go/scripts/cibudget": {
+      "measured": 80.95,
+      "floor": 80.9,
+      "reason": "the PR runtime budget gate: it computes the shared critical-path span, reports noise slack and headroom, and fails over the enforced ceiling; measured 80.95% on 2026-12-20 with go1.26.3"
     }
   },
   "excluded": {
     "github.com/soroauth/soroauth-go/cmd/gencorpus": "dev tool, exercised by CI itself: CI regenerates the fuzz seed corpus and fails on drift",
+    "github.com/soroauth/soroauth-go/cmd/wasmtypesgen": "dev tool, exercised by the wasm TypeScript job, which fails when generated raw response interfaces drift from Go JSON response structs",
     "github.com/soroauth/soroauth-go/examples/remote-signer": "no tests by design: examples are documentation and are exercised by golden/e2e runs",
     "github.com/soroauth/soroauth-go/internal/readmesnippets": "no tests by design: its snippets are owned by the root package's README/docs drift tests",
     "github.com/soroauth/soroauth-go/scripts/checkbench": "dev tool, exercised by CI itself: the bench job runs it on every push to main",

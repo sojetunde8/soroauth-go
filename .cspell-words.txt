@@ -416,3 +416,5 @@ manylinux
 initialisation
 GOMAXPROCS
 readyz
+exfiltration
+wasmtypesgen
