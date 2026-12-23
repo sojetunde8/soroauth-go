@@ -110,7 +110,7 @@ func TestEachCheckFiresOnItsFixtures(t *testing.T) {
 	for _, f := range fixtures(t) {
 		t.Run(f.dir, func(t *testing.T) {
 			t.Parallel()
-			log := scan(t, scanner, f.dir)
+			log, _ := scan(t, scanner, f.dir)
 			rule := fmt.Sprintf("SCS%03d", f.check)
 			want := ""
 			for _, r := range log.Runs[0].Tool.Driver.Rules {
@@ -144,7 +144,7 @@ func TestEachCheckFiresOnItsFixtures(t *testing.T) {
 	}
 }
 
-func scan(t *testing.T, scanner, dir string) sarifLog {
+func scan(t *testing.T, scanner, dir string) (sarifLog, string) {
 	t.Helper()
 	repo := t.TempDir()
 	git := func(args ...string) {
@@ -209,7 +209,7 @@ func scan(t *testing.T, scanner, dir string) sarifLog {
 		t.Fatalf("unreadable SARIF (%v):\n%s", err, data)
 	}
 	t.Logf("%s:\n%s", dir, text)
-	return log
+	return log, string(text)
 }
 
 func exitCode(err error) int {

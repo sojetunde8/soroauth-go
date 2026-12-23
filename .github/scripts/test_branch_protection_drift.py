@@ -49,13 +49,29 @@ class BranchProtectionDriftTest(unittest.TestCase):
             any("required_review_thread_resolution" in item for item in differences)
         )
 
+    def test_ruleset_pull_request_thread_resolution_is_read(self):
+        live = branch_protection_drift.normalize_live(
+            {
+                "rules": [
+                    {
+                        "type": "pull_request",
+                        "parameters": {
+                            "required_approving_review_count": 0,
+                            "required_review_thread_resolution": True,
+                        },
+                    }
+                ]
+            }
+        )
+        self.assertTrue(live["required_review_thread_resolution"])
+
     def test_makefile_index_uses_committed_required_checks(self):
-        policy = json.loads(Path(".github/branch-protection.json").read_text())
+        required = ["vet and test", "golden vectors are reproducible"]
         with tempfile.TemporaryDirectory() as tmp:
             makefile = Path(tmp) / "Makefile"
             makefile.write_text("Required: vet and test\n", encoding="utf-8")
             missing = branch_protection_drift.makefile_mentions_required_checks(
-                makefile, policy["required_status_checks"]
+                makefile, required
             )
         self.assertIn("golden vectors are reproducible", missing)
 

@@ -89,6 +89,9 @@ paths = [
     '''testdata/differential/.*''',
     '''testdata/fuzz/.*''',
     '''testdata/wasm-parity/.*''',
+    # Recorded RPC exchanges embed contract wasm as base64 XDR. They contain
+    # only public testnet data, but their entropy matches generic-api-key.
+    '''e2e/testdata/rpc-sessions/.*''',
 ]
 # Public Stellar strkeys. A strkey is 56 characters of base32: one prefix
 # character and 55 of body. The prefixes allowed here are the public ones --
@@ -131,7 +134,7 @@ def main() -> None:
         handle.write(CONFIG)
     print(f"gitleaks config written to {OUTPUT_PATH}")
     print("default ruleset: extended (useDefault = true)")
-    print(f"allowlisted paths: 4, stopwords: {len(LABELS)}")
+    print(f"allowlisted paths: 5, stopwords: {len(LABELS)}")
 
 
 if __name__ == "__main__":

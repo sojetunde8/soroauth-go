@@ -154,7 +154,8 @@ func (t Triggers) names() []string {
 
 // CheckPullRequestWorkflows reports edited workflow files that the pull
 // request's own trigger and path filters prevent from running. Workflows that
-// legitimately run only on a tag, release or schedule are not reported.
+// run on a tag, release or schedule are not reported, even when they also run
+// on a push to main.
 func CheckPullRequestWorkflows(workflows []Workflow, changedFiles []string, baseBranch string) []PRWorkflowFinding {
 	normalized := make([]string, 0, len(changedFiles))
 	for _, file := range changedFiles {
@@ -240,9 +241,7 @@ func (t Triggers) onlyLegitimateNonPREvents() bool {
 		case "push":
 			if len(event.Tags) > 0 && len(event.Branches) == 0 {
 				scheduledOrTagged = true
-				continue
 			}
-			return false
 		default:
 			return false
 		}

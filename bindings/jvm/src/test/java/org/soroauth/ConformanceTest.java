@@ -65,6 +65,9 @@ class ConformanceTest {
 
         switch (op) {
           case "preimage" -> {
+            if (passphrase.isEmpty()) {
+              throw new SoroauthException.EmptyPassphrase();
+            }
             if (entry.isEmpty()) {
               throw new SoroauthException.MalformedXdr("entry is empty");
             }

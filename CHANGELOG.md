@@ -8,6 +8,12 @@ this project adheres to
 
 ## [Unreleased]
 
+- Make the supply-chain scanner's check 1 report a helper that cannot run
+  instead of passing clean, keep `node_modules` out of the Go package graph,
+  give every package a coverage floor or a stated exclusion and check that on
+  every pull request, and make the remote signing protocol read each request and
+  response exactly: trailing data, oversized bodies and non-canonical XDR are
+  refused on both sides. (#779, #780, #781, #782)
 - feat(integrations): `soroauth bundle create` and `bundle verify` for offline
   review; `/readyz` self-verifying readiness; header, upload and startup bounds
   against hostile clients; a devcontainer and workflow toolchain drift check
@@ -526,6 +532,15 @@ this project adheres to
 
 ### Fixed
 
+- Make `main` compile and pass again. Four failures had landed while required
+  status checks were off the ruleset: `attestation_test.go` used `errors.Is` and
+  `big.NewInt` with neither imported, so the root package's tests — the signing
+  path's — had not compiled since 2026-12-21 (#937); the committed skip count
+  was stale against a legitimate new skip (#936); the generated-file drift check
+  walked the filesystem rather than the tracked set, so it failed for any
+  contributor who had built the Node binding locally on a gitignored artifact
+  their change never touched; and `CONTRIBUTING.md` and
+  `testdata/regressions/README.md` were unformatted. (#936, #937)
 - `Clone` decodes the binary XDR produced by its encoder so it can return an
   independent copy of the original authorization entry. (#650)
 

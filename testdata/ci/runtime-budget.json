@@ -26,7 +26,7 @@
     "ci-python.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-rust.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-sdk-main.yml": "scheduled/manual advisory workflow; not a PR gate",
-    "ci-wasm.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
+    "ci-wasm.yml": "explicitly advisory: the wasm core and TypeScript wrapper require a js/wasm and wasip1 build plus Node; the job is path-filtered on pull requests, runs on push to main and on demand, and does not gate pull requests",
     "cost-report.yml": "reports the actual PR runtime after ci completes and maintains ci-runtime-history; measurement does not gate the pull request",
     "e2e.yml": "scheduled/manual live-network workflow; not a PR gate",
     "fuzz.yml": "scheduled/manual advisory workflow; not a PR gate",

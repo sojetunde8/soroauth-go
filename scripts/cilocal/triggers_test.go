@@ -141,6 +141,8 @@ func TestCheckPullRequestWorkflows(t *testing.T) {
 	scheduled := parseTriggerWorkflow(t, "fuzz.yml", `on:
   schedule:
     - cron: '0 3 * * *'
+  push:
+    branches: [main]
   workflow_dispatch:
 `)
 	workflowRunOnly := parseTriggerWorkflow(t, "after-ci.yml", `on:

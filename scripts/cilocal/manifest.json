@@ -294,6 +294,23 @@
         "python recomputes every case"
       ]
     },
+    "ci-parity.yml/three-way": {
+      "requires": [
+        "go",
+        "cargo",
+        "python3",
+        "git"
+      ],
+      "os": [
+        "linux",
+        "darwin"
+      ],
+      "run": [
+        "install the pinned python reference",
+        "replay the committed golden vectors through go, rust and python",
+        "negative control: a deliberately broken implementation fails"
+      ]
+    },
     "ci-wasm.yml/wasm": {
       "requires": [
         "go",

@@ -87,7 +87,8 @@ CURRENT_RULE=""
 CURRENT_RULE_ID=""
 FINDINGS_TSV="$(mktemp)"
 RULES_TSV="$(mktemp)"
-trap 'rm -f "$FINDINGS_TSV" "$FINDINGS_TSV.post" "$RULES_TSV"' EXIT
+HELPER_ERR="$(mktemp)"
+trap 'rm -f "$FINDINGS_TSV" "$FINDINGS_TSV.post" "$RULES_TSV" "$HELPER_ERR"' EXIT
 
 record_rule() {
   local id="$1" name="$2" desc="$3" level="$4"
@@ -221,7 +222,27 @@ hits=0
 for f in $(changed_matching '*.js'; changed_matching '*.mjs'; changed_matching '*.cjs'; changed_matching '*.ts'); do
   is_generated "$f" && continue
   is_scanner "$f" && continue
-  res="$(show "$f" | python3 "$HERE/lib/trailing_code.py" 2>/dev/null)"
+  # The helper prints nothing for a clean file, so silence is only evidence
+  # when the helper actually ran. A missing, unreadable or crashing helper
+  # also prints nothing on stdout; without the exit status and stderr that
+  # failure read as "no finding" while a planted payload sat in the diff.
+  # Mirror check 8: turn it into an UNAVAILABLE marker and report it.
+  res="$(show "$f" | python3 "$HERE/lib/trailing_code.py" 2>"$HELPER_ERR")"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    why="$(grep -v '^[[:space:]]*$' "$HELPER_ERR" | tail -n 1)"
+    res="UNAVAILABLE: trailing_code.py did not run (exit $rc)${why:+: $why}"
+  fi
+  case "$res" in
+    UNAVAILABLE*)
+      warn "$f: trailing-code check skipped — $res"
+      # A one-line error is already in the warning; a traceback is not.
+      if [ "$(grep -c . "$HELPER_ERR")" -gt 1 ]; then
+        while IFS= read -r l; do [ -n "$l" ] && detail "$l"; done < "$HELPER_ERR"
+      fi
+      hits=$((hits+1))
+      continue;;
+  esac
   [ -n "$res" ] || continue
   sline="${res%%|*}"; rest="${res#*|}"; total="${rest%%|*}"; first="${rest#*|}"
   block "$f: code after the export ends (export begins line $sline, file is $total lines)"

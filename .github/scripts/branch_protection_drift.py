@@ -52,6 +52,9 @@ def normalize_live(payload):
                     "dismiss_stale_reviews": params.get("dismiss_stale_reviews_on_push", False),
                     "require_last_push_approval": params.get("require_last_push_approval", False),
                 }
+                normalized[REQUIRED_REVIEW_THREAD_RESOLUTION] = bool(
+                    params.get(REQUIRED_REVIEW_THREAD_RESOLUTION, False)
+                )
                 allowed = params.get("allowed_merge_methods")
                 if allowed is not None:
                     normalized["merge_methods"] = sorted(
